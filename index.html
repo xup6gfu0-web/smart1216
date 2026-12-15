@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMART 闖關舉牌</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ea,#191936);--ink:light-dark(#1f1f45,#f6f2ff);--card:light-dark(#ffffff,#26264d);--line:light-dark(#1f1f45,#8f8fd0);--navy:#232352;--y:#ffd35c;--a:#ffb4a8;--b:#b8eedd;--c:#c9c4ff;--d:#ffe39a;--e:#a9dcff;--ok:#9ee6a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--navy);position:sticky;top:0;z-index:2;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid #8f8fd0;background:transparent;color:#fff;font:inherit;font-size:15px;cursor:pointer}
+nav button[aria-current=true]{background:var(--y);border-color:var(--y);color:#1f1f45;font-weight:700}
+main{max-width:640px;margin:0 auto;padding:14px 14px 32px}
+.tag{display:inline-block;background:var(--y);color:#1f1f45;font-weight:700;font-size:14px;padding:2px 10px;border-radius:12px}
+h2{font-size:24px;line-height:1.25;margin:8px 0 6px}
+h3{font-size:18px;margin:16px 0 6px}
+.q{font-size:17px;margin:0 0 12px}
+.opts{display:grid;gap:10px}
+.opts.grid5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opt{display:flex;gap:12px;align-items:center;text-align:start;width:100%;min-height:60px;padding:10px 12px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt b{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:22px;color:#1f1f45}
+.grid5 .opt{flex-direction:column;justify-content:center;padding:10px 2px;min-height:88px;font-size:13px;text-align:center}
+.opt:focus-visible,nav button:focus-visible,.big button:focus-visible,.step button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.step button{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.step span{font-weight:700}
+.note{margin-top:14px;font-size:14px;opacity:.8}
+.hint{margin-top:12px;padding:10px 12px;border-radius:12px;background:light-dark(#efeaff,#2f2f5c);font-size:15px}
+.sheet{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.sheet p{margin:4px 0}
+.sheet ol{margin:4px 0;padding-left:1.4em}
+.big{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;color:#1f1f45}
+.big.on{display:flex}
+.big .L{font-size:min(55vw,45vh);line-height:1;font-weight:900}
+.big .t{font-size:min(22px,6vw);font-weight:700;max-width:22em}
+.big .s{font-size:15px}
+.big button{margin-top:10px;min-height:48px;padding:0 22px;border-radius:24px;border:2px solid #1f1f45;background:#ffffffcc;color:#1f1f45;font:inherit;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="關卡"></nav>
+<main id="main"></main>
+<div class="big" id="big" role="dialog" aria-modal="true" aria-label="舉牌">
+<div class="L" id="bigL"></div>
+<div class="t" id="bigT"></div>
+<div class="s" id="bigS">把手機舉高，螢幕朝前</div>
+<button id="back" type="button">放下，改選</button>
+</div>
+<script>
+{
+const COL={A:'var(--a)',B:'var(--b)',C:'var(--c)',S:'var(--e)',M:'var(--b)',R:'var(--c)',T:'var(--d)','✓':'var(--ok)'};
+const SMART=[['S','具體'],['M','可衡量'],['A','可達成'],['R','有關聯'],['T','有期限']];
+const ASK={S:'追問：你具體要做什麼？',M:'追問：你怎麼知道自己做到了？',A:'追問：時間夠嗎？可以再縮小一點嗎？',R:'追問：這跟你在意的事有什麼關係？',T:'追問：哪一天前完成？'};
+const R=[
+ {id:'r1',tab:'第1關 破冰',tag:'第 1 關｜破冰 30 秒',h:'你最常聽學生說哪一句？',q:'選最像你教室的那一句，舉起來。',o:[['A','我要更努力'],['B','我要考好一點'],['C','我以後想當＿＿']],hint:'手勢備案：A 舉 1 指、B 舉 2 指、C 舉 3 指。'},
+ {id:'r2',tab:'第2關 A／B',tag:'第 2 關｜幫小晴選一句',h:'哪一句比較讓你知道怎麼開始？',o:[['A','我想探索未來想做的工作。'],['B','接下來 2 週找 2 則有興趣的職缺，各記下 1 項常見能力。']],hint:'手勢備案：A 舉 1 指、B 舉 2 指。'},
+ {id:'r3',tab:'第3關 二選一',tag:'第 3 關｜目標會不會寫太死？',h:'小晴該怎麼做？',q:'小晴照計畫，這兩週午休都在找職缺。週三學姊突然說：「我們實驗室缺暑期助理，下週要不要來看看？」可是這不在她的目標裡。',o:[['A','照計畫走，先完成原本的目標'],['B','先去看看，目標可以調整']],hint:'手勢備案：A 舉 1 指、B 舉 2 指。沒有標準答案，願意的人說說理由。'},
+ {id:'r4',tab:'第4關 找碴',tag:'第 4 關｜幫小晴升級目標',h:'這一版最缺哪一個字母？',smart:true,qs:['「這學期結束前，我要了解所有行業。」','「我要找 2 則職缺，記下常見能力。」','「這週四午休，我要找找職缺。」','B 版本來很好，但小晴這兩週加起來只剩 10 分鐘。現在哪個字母出問題？'],hint:'手勢備案：主持人依序念 S、M、A、R、T，念到你的答案就舉手。'},
+ {id:'r5',tab:'第5關 隊友診斷',tag:'第 5 關｜隊友診斷（兩人互評用）',h:'聽完隊友的目標，哪個字母最值得補強？',q:'點一個字母，舉給你的隊友看就好。字卡上會出現一句追問，照著問他。',diag:true,hint:'備案：直接說出字母和追問句。只看「怎麼寫」，不評斷對方想做什麼。'},
+ {id:'r6',tab:'第6關 帶回學生',tag:'第 6 關｜帶回你的學生',h:'改給國小五年級生，哪一版最合適？',q:'原本的大學生目標：「接下來 2 週找 2 則有興趣的職缺，各記下 1 項常見能力。」',o:[['A','這週問家裡一位大人：「你的工作每天在做什麼？」回來說給同學聽。'],['B','兩週內上網找 2 則職缺，記下常見能力。'],['C','這學期寫一份生涯探索報告。']],hint:'接著搶答：國中生、高職生要怎麼改？想到就舉手喊出來。手勢備案：A 1 指、B 2 指、C 3 指。'},
+ {id:'take',tab:'帶走小抄',tag:'給老師｜可以截圖帶走',h:'把目標縮小給學生的三招',sheet:true},
+ {id:'done',tab:'通關',tag:'最後｜通關',h:'你有這週的第一步了嗎？',q:'目標有「完成證據」，第一步有「時間、地點、動作」，就點下面的按鈕，一起舉起來。',o:[['✓','我有第一步了']],hint:'手勢備案：比讚。你的目標仍然只留在自己手機。'}
+];
+const SHEET=`<div class="sheet"><ol><li><b>時間縮短</b>：兩週 → 這週</li><li><b>動作換小</b>：找職缺 → 訪問一位大人</li><li><b>證據變簡單</b>：記下能力 → 說一句、畫一張</li></ol></div>
+<h3>同一個目標，三個年段</h3>
+<div class="sheet"><p><b>國小</b>：這週問家裡一位大人「你的工作每天在做什麼？」，回來說給同學聽。</p><p><b>國中</b>：這週訪問一位大人「你工作最常用的一項能力」，寫在聯絡簿。</p><p><b>高職</b>：這週找 1 則本科相關職缺，圈出 1 項已學過的能力。</p></div>
+<h3>兩個句型</h3>
+<div class="sheet"><p>目標：我會在＿＿前做＿＿，用＿＿確認完成，因為這對我＿＿。</p><p>第一步：我會在＿＿的＿＿，於＿＿先做＿＿。如果那天太忙，我會改在＿＿，先做＿＿。</p></div>
+<p class="note">SMART 出處：Doran, G. T. (1981). There’s a S.M.A.R.T. way to write management’s goals and objectives. <i>Management Review, 70</i>(11), 35–36.</p>`;
+const nav=document.getElementById('nav'),main=document.getElementById('main'),big=document.getElementById('big'),bigL=document.getElementById('bigL'),bigT=document.getElementById('bigT'),bigS=document.getElementById('bigS');
+let cur=0,sub=0;
+nav.innerHTML=R.map((r,i)=>`<button type="button" data-i="${i}">${r.tab}</button>`).join('');
+const grid=()=>'<div class="opts grid5">'+SMART.map(([k,n])=>`<button type="button" class="opt" data-k="${k}" data-t="${n}"><b style="background:${COL[k]}">${k}</b>${n}</button>`).join('')+'</div>';
+function draw(){
+ const r=R[cur];
+ [...nav.children].forEach((b,i)=>b.setAttribute('aria-current',i===cur));
+ nav.children[cur].scrollIntoView({block:'nearest',inline:'center'});
+ let h=`<span class="tag">${r.tag}</span><h2>${r.h}</h2>`;
+ if(r.smart){
+  h+=`<div class="step"><button type="button" id="prev" aria-label="上一題">‹</button><span>第 ${sub+1} / ${r.qs.length} 題</span><button type="button" id="next" aria-label="下一題">›</button></div><p class="q">${r.qs[sub]}</p>`+grid();
+ }else if(r.diag){
+  h+=`<p class="q">${r.q}</p>`+grid();
+ }else if(r.sheet){
+  h+=SHEET;
+ }else{
+  if(r.q)h+=`<p class="q">${r.q}</p>`;
+  h+='<div class="opts">'+r.o.map(([k,t])=>`<button type="button" class="opt" data-k="${k}" data-t="${t}"><b style="background:${COL[k]}">${k}</b><span>${t}</span></button>`).join('')+'</div>';
+ }
+ if(r.hint)h+=`<div class="hint">${r.hint}</div>`;
+ if(!r.sheet)h+=`<p class="note">你的選擇只顯示在自己的手機上，不會送出、不記名。</p>`;
+ main.innerHTML=h;
+}
+function go(i){cur=i;sub=0;draw();scrollTo(0,0);try{history.replaceState(null,'','#'+R[i].id)}catch(e){}}
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+main.addEventListener('click',e=>{
+ const r=R[cur];
+ if(e.target.closest('#prev')){sub=(sub+r.qs.length-1)%r.qs.length;draw();return}
+ if(e.target.closest('#next')){sub=(sub+1)%r.qs.length;draw();return}
+ const b=e.target.closest('.opt');if(!b)return;
+ const k=b.dataset.k;
+ big.style.background=COL[k];bigL.textContent=k;
+ if(r.diag){bigT.textContent=ASK[k];bigS.textContent='舉給隊友看就好';}
+ else if(r.id==='done'){bigT.textContent='通關！我有這週的第一步了';bigS.textContent='一起舉高！';}
+ else{bigT.textContent=b.dataset.t;bigS.textContent='把手機舉高，螢幕朝前';}
+ big.classList.add('on');document.getElementById('back').focus();
+});
+function close(){big.classList.remove('on')}
+document.getElementById('back').addEventListener('click',close);
+big.addEventListener('click',e=>{if(e.target===big)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const start=R.findIndex(r=>'#'+r.id===location.hash);
+go(start<0?0:start);
+}
+</script>
+</body>
+</html>
