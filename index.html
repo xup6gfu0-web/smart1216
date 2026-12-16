@@ -27,8 +27,8 @@ h3{font-size:18px;margin:16px 0 6px}
 .step{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
 .step button{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .step span{font-weight:700}
-.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
-.pills button{min-height:38px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.pills{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 12px}
+.pills button{min-height:38px;padding:0 2px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .pills button[aria-pressed=true]{background:var(--y);border-color:#1f1f45;color:#1f1f45}
 .dice-box{margin:0 0 14px;padding:12px;border:2px dashed var(--line);border-radius:16px;background:light-dark(#fffdf6,#212145)}
 .dice-btn{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid #1f1f45;background:var(--y);color:#1f1f45;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
@@ -74,14 +74,16 @@ const ASK={
  M:'追問：你怎麼知道自己做到了？',
  A:'追問：時間夠嗎？可以再縮小一點嗎？',
  R:'追問：這跟你在意的事有什麼關係？',
- T:'追問：哪一天前完成？'
+ T:'追問：哪一天前完成？',
+ '✓':'追問：哪天最可能卡住？備案是什麼？'
 };
 const TIP={
  S:'💡 助攻提示：是看哪份資料、問哪個人，還是做哪個小動作？',
  M:'💡 助攻提示：滑手機看兩眼不算喔！最後會留下什麼「完成證據」？',
  A:'💡 助攻提示：如果這週超忙，把份量先「砍半」會不會更容易開始？',
  R:'💡 助攻提示：做完這一步，對你現在最想探索或解決的事有什麼幫助？',
- T:'💡 助攻提示：「改天、這學期」太模糊啦！訂在哪一天、哪個時段前？'
+ T:'💡 助攻提示：「改天、這學期」太模糊啦！訂在哪一天、哪個時段前？',
+ '✓':'💡 助攻提示：五項都清楚！想想這週哪天最可能太忙，先準備一個 5 分鐘就能做的迷你版。'
 };
 const FAKES=[
  '假目標 ①：「這學期結束前，我要瘦 10 公斤，變成自律健康的人！」',
@@ -92,23 +94,24 @@ const FAKES=[
  '假目標 ⑥：「這學期我要徹底戒掉熬夜滑手機的壞習慣！」'
 ];
 const R=[
- {id:'r1',tab:'第1關 破冰',tag:'第 1 關｜破冰 30 秒',h:'你最常聽學生說哪一句？',q:'選最像你教室（或你自己）的那一句，舉起來！',o:[['A','我要更努力'],['B','我要考好一點'],['C','我以後想當＿＿']],hint:'手勢備案：A 舉 1 指、B 舉 2 指、C 舉 3 指。'},
- {id:'r2',tab:'第2關 A／B',tag:'第 2 關｜幫小晴選一句',h:'哪一句比較讓你知道怎麼開始？',o:[['A','我想探索未來想做的工作。'],['B','接下來 2 週找 2 則有興趣的職缺，各記下 1 項常見能力。']],hint:'手勢備案：A 舉 1 指、B 舉 2 指。'},
+ {id:'r1',tab:'第1關 破冰',tag:'第 1 關｜破冰 30 秒',h:'猜猜看：問學生「以後想做什麼？」他最常怎麼回？',q:'想像你是老師（沒教過學生的，就猜國高中時的自己），選一句舉起來！',o:[['A','我要更努力'],['B','我要考好一點'],['C','我以後想當＿＿']],hint:'手勢備案：A 舉 1 指、B 舉 2 指、C 舉 3 指。'},
+ {id:'r2',tab:'第2關 A／B',tag:'第 2 關｜幫小晴選一句',h:'哪一句比較讓你知道怎麼開始？',o:[['A','我想探索未來想做的工作。'],['B','接下來 2 週找 2 則有興趣的職缺，各記下 1 項常見能力（例：溝通、Excel）。']],hint:'手勢備案：A 舉 1 指、B 舉 2 指。'},
  {id:'r3',tab:'第3關 站隊',tag:'第 3 關｜兩派對決：目標寫太死怎麼辦？',h:'你是「計畫派」還是「機會派」？',q:'小晴照計畫這兩週午休都在找職缺。週三學姊突然說：「我們實驗室缺暑期助理，下週要不要來看看？」可是這不在她的目標裡。',o:[['A','【計畫派】照計畫走，先完成原本的目標'],['B','【機會派】先去看看，目標可以調整']],hint:'舉牌站隊！準備用 1 句話幫你這一派拉票。手勢備案：A 舉 1 指、B 舉 2 指。'},
- {id:'r4',tab:'第4關 找碴',tag:'第 4 關｜幫小晴與學長升級目標',h:'這一版最缺哪一個字母？',smart:true,qs:[
-  '① 小晴說：「這學期結束前，我要了解所有行業。」',
-  '② 小晴說：「我要找 2 則職缺，記下常見能力。」',
-  '③ 小晴說：「這週四午休，我要找找職缺。」',
-  '④【碩班魔王題】學長發誓：「這週日半夜 12 點前，我要讀完 30 篇英文 Paper 並寫完第二章！」（但他週末只有空 2 小時）'
+ {id:'r4',tab:'第4關 找碴',tag:'第 4 關｜找碴 5 題',h:'這一版最缺哪一個字母？',smart:true,qs:[
+  '① 小晴說：「下週五前，我要『弄一下』未來方向，做完在行事曆打勾。」',
+  '② 小晴說：「這週四午休，我要找找職缺。」',
+  '③ 小晴說：「我要找 2 則職缺，記下常見能力。」',
+  '④ 小晴說：「這週五前，我要把手機遊戲衝到最高等級。」',
+  '⑤【碩班魔王題】學長發誓：「這週日半夜 12 點前，我要讀完 30 篇英文 Paper 並寫完第二章！」（但他週末只有空 2 小時）'
  ],hint:'手勢備案：主持人依序念 S、M、A、R、T，念到你的答案就舉手。'},
  {id:'r5',tab:'第5關 隊友診斷',tag:'第 5 關｜隊友診斷（兩人互評）',h:'聽完隊友的目標，哪個字母最值得補強？',q:'點一個字母，只舉給隊友看。字卡會跳出「追問＋神助攻提示」，照著問他！',diag:true,hint:'備案：直接說出字母和追問句。我們只看「怎麼寫得更好開始」，不評斷對方想做什麼。'},
- {id:'r6',tab:'第6關 帶回學生',tag:'第 6 關｜帶回你的學生',h:'改給國小五年級生，哪一版最合適？',q:'原本的大學生目標：「接下來 2 週找 2 則有興趣的職缺，各記下 1 項常見能力。」',o:[['A','這週問家裡一位大人：「你的工作每天在做什麼？」回來說給同學聽。'],['B','兩週內上網找 2 則職缺，記下常見能力。'],['C','這學期寫一份生涯探索報告。']],pk:'<b>🔥 左右分區 PK（20 秒討論）</b><br>左邊<b>「國中導師團」</b>vs 右邊<b>「高中職輔導團」</b>：用縮小三招（時間縮短、動作換小、證據變簡單），幫你們年段的學生砍成「這週做得到的第一步」！',hint:'手勢備案：A 1 指、B 2 指、C 3 指；分區 PK 想到就舉手喊出來！'},
+ {id:'r6',tab:'第6關 帶回學生',tag:'第 6 關｜帶回你的學生',h:'改給國小五年級生，哪一版最合適？',q:'原本的大學生目標：「接下來 2 週找 2 則有興趣的職缺，各記下 1 項常見能力。」',o:[['A','這週問家裡一位大人：「你的工作每天在做什麼？」回來說給同學聽。'],['B','兩週內上網找 2 則職缺，記下常見能力。'],['C','這學期寫一份生涯探索報告。']],pk:'<b>🔥 左右分區 PK（20 秒討論）</b><br>用縮小三招（時間縮短、動作換小、證據變簡單），砍成「這週做得到的第一步」！<br>左邊<b>「國中導師團」</b>：「我以後要當百萬 YouTuber」<br>右邊<b>「高中職輔導團」</b>：「我畢業要開一間自己的咖啡廳！」',hint:'手勢備案：A 1 指、B 2 指、C 3 指；分區 PK 想到就舉手喊出來！'},
  {id:'take',tab:'帶走小抄',tag:'給老師｜可以截圖帶走',h:'把目標縮小給學生的三招',sheet:true},
  {id:'done',tab:'通關',tag:'最後｜全員通關',h:'你有這週的第一步了嗎？',q:'目標有「完成證據」，第一步有「時間、地點、動作」（外加一個 5 分鐘超迷你備案），就點下面按鈕一起舉起來！',o:[['✓','我有第一步了！']],hint:'手勢備案：比讚。你的目標仍然只留在自己手機，不收也不公開。'}
 ];
 const SHEET=`<div class="sheet"><ol><li><b>時間縮短</b>：兩週 → 這週</li><li><b>動作換小</b>：找職缺 → 訪問一位大人</li><li><b>證據變簡單</b>：記下能力 → 說一句、畫一張</li></ol></div>
 <h3>同一個目標，三個年段</h3>
-<div class="sheet"><p><b>國小</b>：這週問家裡一位大人「你的工作每天在做什麼？」，回來說給同學聽。</p><p><b>國中</b>：這週訪問一位大人「你工作最常用的一項能力」，寫在聯絡簿。</p><p><b>高職</b>：這週找 1 則本科相關職缺，圈出 1 項已學過的能力。</p></div>
+<div class="sheet"><p><b>國小</b>：這週問家裡一位大人「你的工作每天在做什麼？」，回來說給同學聽。</p><p><b>國中</b>：這週問一位大人工作最常用的一項能力，寫在聯絡簿。</p><p><b>高中職</b>：這週找 1 則本科相關職缺，圈出 1 項學過的能力。</p></div>
 <h3>兩個句型＋5 分鐘迷你備案</h3>
 <div class="sheet"><p><b>目標</b>：我會在＿＿前做＿＿，用＿＿確認完成，因為這對我＿＿。</p><p><b>第一步</b>：我會在＿＿的＿＿，於＿＿先做＿＿。</p><p><b>超迷你備案</b>：如果那天太忙，我會改在＿＿，先做＿＿（縮到 5 分鐘內就能啟動！）。</p></div>
 <p class="note">SMART 出處：Doran, G. T. (1981). There’s a S.M.A.R.T. way to write management’s goals and objectives. <i>Management Review, 70</i>(11), 35–36.</p>`;
@@ -136,12 +139,13 @@ function draw(){
  let h=`<span class="tag">${r.tag}</span><h2>${r.h}</h2>`;
  if(r.smart){
   h+=`<div class="step"><button type="button" id="prev" aria-label="上一題">‹</button><span>第 ${sub+1} / ${r.qs.length} 題</span><button type="button" id="next" aria-label="下一題">›</button></div>`;
-  h+=`<div class="pills">`+r.qs.map((_,idx)=>`<button type="button" data-sub="${idx}" aria-pressed="${idx===sub}">${idx===3?'④ 魔王題':'第 '+(idx+1)+' 題'}</button>`).join('')+`</div>`;
+  h+=`<div class="pills">`+r.qs.map((_,idx)=>`<button type="button" data-sub="${idx}" aria-pressed="${idx===sub}">${idx===4?'⑤ 魔王題':'第 '+(idx+1)+' 題'}</button>`).join('')+`</div>`;
   h+=`<p class="q">${r.qs[sub]}</p>`+grid();
  }else if(r.diag){
   h+=`<p class="q">${r.q}</p>`;
   h+=`<div class="dice-box"><button type="button" class="dice-btn" id="dice">🎲 不想講私人目標？抽一張「假目標」練手</button><div class="dice-out ${fakeIdx>=0?'show':''}" id="diceOut">${fakeIdx>=0?FAKES[fakeIdx]:''}</div></div>`;
   h+=grid();
+  h+=`<div class="opts"><button type="button" class="opt" data-k="✓" data-t="都很好"><b style="background:${COL['✓']}">✓</b><span>五項都很好 → 改問「哪天最可能卡住？」</span></button></div>`;
  }else if(r.sheet){
   h+=SHEET;
  }else{
